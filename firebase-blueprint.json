@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile stored privately under the user's document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Student email address",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed AI-generated quiz session with score, accuracy, timing, and detected weak topics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique quiz attempt identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Quiz topic or note title",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"],
+          "description": "Selected difficulty tier"
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Number of questions requested"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correctly answered questions"
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the attempt"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Accuracy percentage (0 to 100)"
+        },
+        "timeSpentSeconds": {
+          "type": "integer",
+          "description": "Duration taken in seconds"
+        },
+        "timedMode": {
+          "type": "boolean",
+          "description": "Whether Time Challenge countdown was enabled"
+        },
+        "weakTopics": {
+          "type": "array",
+          "description": "Topics from incorrectly answered questions (max 15)"
+        },
+        "notesSnippet": {
+          "type": "string",
+          "description": "Short excerpt of source notes",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of quiz submission"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "difficulty",
+        "questionCount",
+        "score",
+        "totalQuestions",
+        "accuracy",
+        "timeSpentSeconds",
+        "timedMode",
+        "weakTopics",
+        "notesSnippet",
+        "createdAt"
+      ]
+    },
+    "SavedNote": {
+      "title": "SavedNote",
+      "description": "Student study notes saved for quick quiz generation and revision.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique note identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "content": {
+          "type": "string",
+          "description": "Study notes plain text content",
+          "minLength": 20,
+          "maxLength": 50000
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Word count of the note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update"
+        }
+      },
+      "required": ["id", "userId", "title", "content", "wordCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable quiz attempt history owned by the authenticated student."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SavedNote" },
+      "description": "Saved study notes owned by the authenticated student."
+    }
+  }
+}

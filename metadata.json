@@ -1,0 +1,6 @@
+{
+  "name": "QUIZORA AI",
+  "description": "Turn Your Notes Into Knowledge — Smart AI Notes to Quiz Generator with adaptive difficulty, timed challenges, and weak-topic revision.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
